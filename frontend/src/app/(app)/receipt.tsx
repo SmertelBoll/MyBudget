@@ -47,10 +47,15 @@ type Item = {
   accountId?: string;
   categoryId?: string;
   tagIds?: string[];
+  // Written by hand in the editor; left unset the comment follows "Fill comments" (name and store).
+  comment?: string;
 };
 type Common = { accountId: string | null; categoryId: string | null; tagIds: string[] };
 
 let nextKey = 0;
+// What "Fill comments" writes for a line.
+const autoComment = (name: string, shop: string) => (shop ? `${name} · ${shop}` : name);
+
 const keyed = (name: string, amount: number): Item => ({ key: String(nextKey++), name, amount, include: true });
 
 // For a browser preview (no ML Kit, no file dialog to drive): globalThis.__receiptSample = rows of text, read as a
@@ -176,7 +181,7 @@ export default function ReceiptScreen() {
           accountAmount: item.amount,
           rate: 1,
           date,
-          comment: !fillComments ? "" : shop ? `${item.name} · ${shop}` : item.name,
+          comment: item.comment !== undefined ? item.comment : fillComments ? autoComment(item.name, shop) : "",
           photos: photoId ? [photoId] : [],
         });
       }
@@ -324,6 +329,7 @@ export default function ReceiptScreen() {
           item={editing}
           common={common}
           toInput={toInput}
+          autoComment={fillComments ? (name) => autoComment(name, merchant.trim()) : null}
           onClose={() => {
             // A new line left empty isn't kept.
             setItems((current) => current.filter((item) => item.key !== editing.key || item.name || item.amount));
@@ -348,6 +354,7 @@ function ItemEditor({
   item,
   common,
   toInput,
+  autoComment,
   onClose,
   onSave,
   onRemove,
@@ -355,13 +362,20 @@ function ItemEditor({
   item: Item;
   common: Common;
   toInput: (minor: number) => string;
+  // The comment "Fill comments" would write for a name; null when that switch is off.
+  autoComment: ((name: string) => string) | null;
   onClose: () => void;
   onSave: (item: Item) => void;
   onRemove: () => void;
 }) {
+  const { colors } = useTheme();
   const { t } = useI18n();
+  const { user } = useAuth();
   const accounts = useCollection("accounts");
   const [name, setName] = useState(item.name);
+  // Until it is edited, the comment follows the name; once edited, what was typed (even nothing) is kept.
+  const [typedComment, setTypedComment] = useState<string | null>(item.comment ?? null);
+  const comment = typedComment ?? (autoComment ? autoComment(name.trim()) : "");
   const [amount, setAmount] = useState(item.amount ? toInput(item.amount) : "");
   const [accountId, setAccountId] = useState(item.accountId ?? common.accountId);
   const [categoryId, setCategoryId] = useState(item.categoryId ?? common.categoryId);
@@ -386,15 +400,17 @@ function ItemEditor({
       accountId: accountId && accountId !== common.accountId ? accountId : undefined,
       categoryId: categoryId && categoryId !== common.categoryId ? categoryId : undefined,
       tagIds: same(tagIds, common.tagIds) ? undefined : tagIds,
+      comment: typedComment === null ? undefined : typedComment.trim(),
     });
   };
 
   return (
     <FullScreenModal visible title={item.name || t("receipt.item")} onClose={onClose}>
       <KeyboardAwareScrollView
+        style={{ flex: 1 }}
         bottomOffset={KEYBOARD_GAP}
         keyboardShouldPersistTaps="handled"
-        contentContainerStyle={{ padding: spacing.md, gap: spacing.lg, paddingBottom: spacing.xl }}
+        contentContainerStyle={{ padding: spacing.md, gap: spacing.lg, paddingBottom: spacing.lg }}
       >
         <TextField
           label={t("receipt.itemName")}
@@ -404,22 +420,34 @@ function ItemEditor({
           error={submitted && nameError ? nameError : undefined}
           autoFocus={!item.name}
         />
-        <AmountInput
-          value={amount}
-          onChangeText={setAmount}
-          currency={currency}
-          size="normal"
-          action="none"
-          error={submitted && amountError ? amountError : undefined}
-        />
+        {/* The same blocks as the entry form: big amount with the calculator, account, category, tags, comment. */}
+        <View style={{ backgroundColor: colors.surface, borderRadius: radius.md, padding: spacing.md }}>
+          <AmountInput
+            value={amount}
+            onChangeText={setAmount}
+            currency={currency}
+            error={submitted && amountError ? amountError : undefined}
+          />
+        </View>
         <AccountPicker label={t("entry.account")} value={accountId} onChange={setAccountId} />
         <CategoryChooser type="expense" value={categoryId} onChange={setCategoryId} />
         <TagChips value={tagIds} categoryId={categoryId} onChange={setTagIds} />
-        <View style={{ flexDirection: "row", gap: spacing.sm }}>
-          <Button variant="secondary" title={t("receipt.removeItem")} onPress={onRemove} style={{ flex: 1 }} />
-          <Button title={t("common.save")} onPress={save} style={{ flex: 1 }} />
-        </View>
+        {user?.settings.showComment !== false && (
+          <TextField
+            label={t("transfers.comment")}
+            value={comment}
+            onChangeText={setTypedComment}
+            placeholder={t("transfers.comment")}
+            maxLength={500}
+            multiline
+          />
+        )}
       </KeyboardAwareScrollView>
+      {/* Pinned under the form, so the buttons need no scrolling. */}
+      <View style={{ flexDirection: "row", gap: spacing.sm, padding: spacing.md, backgroundColor: colors.background }}>
+        <Button variant="secondary" title={t("receipt.removeItem")} onPress={onRemove} style={{ flex: 1 }} />
+        <Button title={t("common.save")} onPress={save} style={{ flex: 1 }} />
+      </View>
     </FullScreenModal>
   );
 }
