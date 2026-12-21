@@ -75,6 +75,13 @@ export function TagChips({
   const [searching, setSearching] = useState(false);
   const [query, setQuery] = useState("");
   const inputRef = useRef<ComponentRef<typeof TextInput>>(null);
+  const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
+
+  // Typing changes which chips there are, so the row goes back to its start: left scrolled to the end, the filtered
+  // chips (and "Add tag") would sit out of view and the block would look empty.
+  useEffect(() => {
+    scrollRef.current?.scrollTo({ x: 0, animated: false });
+  }, [query, searching]);
 
   useEffect(() => {
     if (!searching) return;
@@ -163,7 +170,7 @@ export function TagChips({
           }}
         />
       </View>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+      <ScrollView ref={scrollRef} horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled">
         <View style={{ gap: spacing.sm }}>
           {rows.map((row, index) => (
             <View key={index} style={{ flexDirection: "row", gap: spacing.sm }}>
