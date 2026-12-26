@@ -19,9 +19,10 @@ import { IconButton } from "@/components/IconButton";
 import { Reorderable } from "@/components/Reorderable";
 import { ScreenHeader } from "@/components/ScreenHeader";
 import { SegmentedSwitch } from "@/components/SegmentedSwitch";
+import { withSkeleton } from "@/components/withSkeleton";
 
 // Screen 7.1. Expenses and income have separate categories and separate order.
-export default function CategoriesScreen() {
+function CategoriesScreen() {
   const { colors } = useTheme();
   const bottomSpace = useBottomSpace();
   const { t } = useI18n();
@@ -100,3 +101,5 @@ export default function CategoriesScreen() {
     </View>
   );
 }
+
+export default withSkeleton(CategoriesScreen, { title: "nav.categories", left: "menu", track: "normal", shape: "grid" });

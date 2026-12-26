@@ -14,6 +14,8 @@ import { IconButton } from "@/components/IconButton";
 import { useDialog } from "@/components/AppDialog";
 import { ScreenHeader } from "@/components/ScreenHeader";
 import { useToast } from "@/components/Toast";
+import { Skeleton } from "@/components/Skeleton";
+import { withSkeleton } from "@/components/withSkeleton";
 
 type Session = {
   id: string;
@@ -81,7 +83,7 @@ function SessionCard({ session, onEnd, onRename }: { session: Session; onEnd: ()
 }
 
 // Settings -> Security and sessions (spec 3.3, 13.5). Online only; refreshed on opening and by pulling down.
-export default function SessionsScreen() {
+function SessionsScreen() {
   const { colors } = useTheme();
   const { t } = useI18n();
   const dialog = useDialog();
@@ -212,11 +214,14 @@ export default function SessionsScreen() {
       <ScreenHeader title={t("sessions.title")} left="back" />
       {!sessions && !failure ? (
         // The first load can take up to a minute while a sleeping server wakes.
-        <View style={{ alignItems: "center", gap: spacing.sm, padding: spacing.xl }}>
-          <ActivityIndicator size="large" color={colors.accent} />
-          <AppText secondary style={{ textAlign: "center" }}>
-            {t("sessions.loading")}
-          </AppText>
+        <View style={{ flex: 1 }}>
+          <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "center", gap: spacing.sm, paddingTop: spacing.md, paddingHorizontal: spacing.md }}>
+            <ActivityIndicator color={colors.accent} />
+            <AppText secondary style={{ flexShrink: 1 }}>
+              {t("sessions.loading")}
+            </AppText>
+          </View>
+          <Skeleton shape="list" />
         </View>
       ) : !sessions && failure ? (
         <View style={{ alignItems: "center", gap: spacing.sm, padding: spacing.xl }}>
@@ -241,3 +246,5 @@ export default function SessionsScreen() {
     </View>
   );
 }
+
+export default withSkeleton(SessionsScreen, { title: "sessions.title", shape: "list" });

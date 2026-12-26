@@ -6,7 +6,7 @@ import { periodContaining, type PeriodRange } from "@/utils/periods";
 import { useCollection, useEntries } from "./hooks";
 import { useRates } from "./rates";
 import { NO_TAG, inBaseCurrency, type AccountFilter } from "./stats";
-import { buildTagTree, rootsOf } from "./tags";
+import { tagTreeOf, rootsOf } from "./tags";
 
 export type ChartMode = "general" | EntryType;
 export type Stack = { id: string; value: number };
@@ -28,7 +28,7 @@ export const useChartBuckets = (filter: AccountFilter, granularity: Period, mode
     const today = todayLocal();
     const allowed = filter ? new Set(filter) : null;
     const accountById = new Map(accounts.map((account) => [account.id, account]));
-    const tree = buildTagTree(tags);
+    const tree = tagTreeOf(tags);
     const entries = transactions.filter((tx) => !allowed || allowed.has(tx.accountId));
 
     const shift = (range: PeriodRange, steps: number) => {

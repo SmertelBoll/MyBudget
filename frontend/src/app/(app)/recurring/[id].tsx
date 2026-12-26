@@ -21,6 +21,7 @@ import { IconCircle } from "@/components/IconCircle";
 import { ScreenHeader } from "@/components/ScreenHeader";
 import { useToast } from "@/components/Toast";
 import { ToggleRow } from "@/components/ToggleRow";
+import { withSkeleton } from "@/components/withSkeleton";
 
 function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
@@ -34,7 +35,7 @@ function Field({ label, children }: { label: string; children: ReactNode }) {
 }
 
 // Screen 8.2: everything about one payment; Edit and Delete at the bottom (no pencil on top).
-export default function RecurringDetailsScreen() {
+function RecurringDetailsScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const payment = useRecord("recurring", id);
   const { colors } = useTheme();
@@ -120,3 +121,5 @@ export default function RecurringDetailsScreen() {
     </View>
   );
 }
+
+export default withSkeleton(RecurringDetailsScreen, { title: "recurring.details", shape: "cards" });

@@ -32,11 +32,12 @@ import { TextField } from "@/components/TextField";
 import { ToggleRow } from "@/components/ToggleRow";
 import { useToast } from "@/components/Toast";
 import { useTapAwayBlur } from "@/utils/useTapAwayBlur";
+import { withSkeleton } from "@/components/withSkeleton";
 
 const DELETE_COUNTDOWN_S = 10;
 
 // Screen 5.2: create ("new") and edit share one form; editing fills it from the account.
-export default function AccountFormScreen() {
+function AccountFormScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const existing = useRecord("accounts", id === "new" ? null : id);
   const balances = useBalances();
@@ -270,3 +271,5 @@ function AccountForm({ initial, existingId }: { initial: FormValues; existingId:
     </View>
   );
 }
+
+export default withSkeleton(AccountFormScreen, { title: (params) => (params.id === "new" ? "accounts.new" : undefined), shape: "form" });

@@ -17,6 +17,7 @@ import { IconButton } from "@/components/IconButton";
 import { InnerSwitch } from "@/components/InnerSwitch";
 import { ScreenHeader } from "@/components/ScreenHeader";
 import { SegmentedSwitch } from "@/components/SegmentedSwitch";
+import { withSkeleton } from "@/components/withSkeleton";
 
 const GRANULARITIES: { value: Period; label: string }[] = [
   { value: "year", label: "charts.byYear" },
@@ -53,7 +54,7 @@ function Legend() {
 // Screen 6. Bars for every year / month / week / day of all time for the chosen accounts (all of them at first).
 // General: income, expenses and their difference side by side; Expenses / Income: one bar split by category or tag.
 // A tapped bar shows its sum, and the same rows as Home for that period appear below (not for the difference).
-export default function ChartsScreen() {
+function ChartsScreen() {
   const { colors } = useTheme();
   const { t, lang } = useI18n();
   const bottomSpace = useBottomSpace();
@@ -229,3 +230,5 @@ export default function ChartsScreen() {
     </View>
   );
 }
+
+export default withSkeleton(ChartsScreen, { title: "nav.charts", left: "menu", track: "compact", shape: "chart" });

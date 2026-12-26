@@ -37,6 +37,7 @@ import { TimeField, isValidTime, timeOrDefault } from "@/components/TimeField";
 import { useToast } from "@/components/Toast";
 import { ToggleRow } from "@/components/ToggleRow";
 import { useTapAwayBlur } from "@/utils/useTapAwayBlur";
+import { withSkeleton } from "@/components/withSkeleton";
 
 const DEFAULT_TIME = "09:00";
 
@@ -98,7 +99,7 @@ function EndDateField({ value, onChange, min }: { value: string | null; onChange
 }
 
 // Screen 8.3: create ("new", optionally ?type=income) and edit share one form.
-export default function RecurringFormScreen() {
+function RecurringFormScreen() {
   const { id, type } = useLocalSearchParams<{ id: string; type?: EntryType }>();
   const existing = useRecord("recurring", id === "new" ? null : id);
   const { user } = useAuth();
@@ -296,3 +297,5 @@ function RecurringForm({ initial, existingId }: { initial: FormValues; existingI
     </View>
   );
 }
+
+export default withSkeleton(RecurringFormScreen, { title: (params) => (params.id === "new" ? "recurring.add" : "recurring.edit"), shape: "form" });

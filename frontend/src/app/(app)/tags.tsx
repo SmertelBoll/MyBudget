@@ -18,12 +18,13 @@ import { ScreenHeader } from "@/components/ScreenHeader";
 import { TextField } from "@/components/TextField";
 import { HiddenSectionHeader } from "@/components/HiddenSectionHeader";
 import type { Tag } from "@/data/types";
+import { withSkeleton } from "@/components/withSkeleton";
 
 type Row = { kind: "tag"; tag: Tag; depth: 0 | 1; hidden: boolean } | { kind: "fold"; count: number };
 
 // Spec 7.4: every tag with search, each top-level tag followed by its subtags; a tap opens the tag (name, parent,
 // color), the bin deletes it (taken off all transactions). Tags are shared by expenses and income.
-export default function TagsScreen() {
+function TagsScreen() {
   const { colors } = useTheme();
   const bottomSpace = useBottomSpace();
   const { t } = useI18n();
@@ -106,3 +107,5 @@ export default function TagsScreen() {
     </View>
   );
 }
+
+export default withSkeleton(TagsScreen, { title: "tags.title", shape: "list" });

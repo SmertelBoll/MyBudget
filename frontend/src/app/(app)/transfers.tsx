@@ -9,10 +9,10 @@ import { useI18n } from "@/i18n/I18nProvider";
 import { useTheme } from "@/theme/ThemeProvider";
 import { radius, spacing } from "@/theme/tokens";
 import { useBottomSpace } from "@/utils/useBottomSpace";
-import { addDays, formatLongDate, todayLocal } from "@/utils/dates";
+import { addDays, compareIso, formatLongDate, todayLocal } from "@/utils/dates";
 import { useMoney } from "@/utils/useMoney";
 import { fileDate } from "@/utils/files";
-import { useDeliverFile } from "@/utils/useDeliverFile";
+import { useExport } from "@/utils/useDeliverFile";
 import { exportTransfers } from "@/data/userData";
 import { currentPeriod, inPeriod, type PeriodRange } from "@/utils/periods";
 import { HeaderSearchInput } from "@/components/HeaderSearchInput";
@@ -22,6 +22,7 @@ import { AppText } from "@/components/AppText";
 import { Fab } from "@/components/Fab";
 import { IconCircle } from "@/components/IconCircle";
 import { ScreenHeader } from "@/components/ScreenHeader";
+import { withSkeleton } from "@/components/withSkeleton";
 
 // From above, to below (one arrow down on the left), and the amounts the same way on the right: account names get the full row width, and the
 // row stays two text lines high.
@@ -77,7 +78,7 @@ function TransferRow({ transfer, from, to, onPress }: { transfer: Transfer; from
 // Screen 11 for transfers: the period's transfers, newest first, grouped by day; a tap opens the transfer (screen
 // 10). Search (accounts, comment, amount) looks through every period. The download button saves what's shown to
 // Excel (Q10).
-export default function TransfersScreen() {
+function TransfersScreen() {
   const { colors } = useTheme();
   const bottomSpace = useBottomSpace();
   const { t, lang } = useI18n();
@@ -105,18 +106,18 @@ export default function TransfersScreen() {
       ];
       return texts.some((text) => text.toLowerCase().replace(/,/g, ".").includes(needle));
     });
-    const sorted = [...shown].sort((a, b) => b.date.localeCompare(a.date) || b.clientCreatedAt.localeCompare(a.clientCreatedAt));
+    const sorted = [...shown].sort((a, b) => compareIso(b.date, a.date) || compareIso(b.clientCreatedAt, a.clientCreatedAt));
     const groups = new Map<string, typeof sorted>();
     for (const transfer of sorted) groups.set(transfer.date, [...(groups.get(transfer.date) ?? []), transfer]);
     return [...groups].map(([date, data]) => ({ date, data }));
   }, [transfers, range, needle, byId, toInput]);
 
   // Q10: what's on the screen right now (the period, or the search results) goes to Excel.
-  const deliver = useDeliverFile();
+  const { exporting, run: exportFile } = useExport();
   const exportShown = () => {
     const shown = sections.flatMap((section) => section.data);
     const label = needle ? fileDate() : `${range.start}_${range.end}`;
-    deliver(exportTransfers(shown, t, label)).catch((error) => console.warn("transfer export failed:", error));
+    exportFile(() => exportTransfers(shown, t, label));
   };
 
   const today = todayLocal();
@@ -134,7 +135,7 @@ export default function TransfersScreen() {
         right={
           <View style={{ flexDirection: "row" }}>
             {!searching && (
-              <IconButton icon="download" label={t("transfers.export")} onPress={exportShown} plain />
+              <IconButton icon="download" label={t("transfers.export")} onPress={exportShown} loading={exporting} plain />
             )}
             <IconButton
               icon={searching ? "close" : "magnify"}
@@ -185,3 +186,5 @@ export default function TransfersScreen() {
     </View>
   );
 }
+
+export default withSkeleton(TransfersScreen, { title: "accounts.transferHistory", shape: "period" });

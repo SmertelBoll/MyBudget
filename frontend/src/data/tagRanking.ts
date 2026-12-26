@@ -1,7 +1,8 @@
 import { useMemo } from "react";
 import { parseLocalDate, todayLocal } from "@/utils/dates";
+import { collatorFor } from "@/utils/intl";
 import { useEntries } from "./hooks";
-import type { Tag } from "./types";
+import type { Entry, Tag } from "./types";
 
 // Spec 4.6, tag order: most likely first. A "frecency" score (frequency and recency, as in Firefox's address bar):
 // every use of a tag adds a weight that halves every HALF_LIFE_DAYS, so a few uses in the last two weeks outweigh
@@ -12,10 +13,16 @@ const DAY_MS = 86_400_000;
 
 type Scores = { overall: Map<string, number>; byCategory: Map<string, Map<string, number>> };
 
-const useTagScores = (): Scores => {
-  const transactions = useEntries();
-  return useMemo(() => {
-    const today = parseLocalDate(todayLocal()).getTime();
+// Kept while the entries and the day stay the same, so opening a form doesn't go through every entry again.
+let kept: { entries: Entry[]; day: string; scores: Scores } | null = null;
+const scoresOf = (entries: Entry[]): Scores => {
+  const day = todayLocal();
+  if (kept?.entries !== entries || kept.day !== day) kept = { entries, day, scores: computeScores(entries, day) };
+  return kept.scores;
+};
+
+const computeScores = (transactions: Entry[], day: string): Scores => {
+    const today = parseLocalDate(day).getTime();
     const overall = new Map<string, number>();
     const byCategory = new Map<string, Map<string, number>>();
     for (const tx of transactions) {
@@ -30,15 +37,14 @@ const useTagScores = (): Scores => {
       }
     }
     return { overall, byCategory };
-  }, [transactions]);
 };
 
 // Tags in the order to offer them for this category (or for the whole app with none chosen).
 export const useRankedTags = (tags: Tag[], categoryId: string | null, lang: string) => {
-  const { overall, byCategory } = useTagScores();
+  const { overall, byCategory } = scoresOf(useEntries());
   return useMemo(() => {
     const own = categoryId ? byCategory.get(categoryId) : undefined;
-    const collator = new Intl.Collator(lang);
+    const collator = collatorFor(lang);
     return [...tags].sort(
       (a, b) =>
         (own?.get(b.id) ?? 0) - (own?.get(a.id) ?? 0) ||

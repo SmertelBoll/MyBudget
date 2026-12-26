@@ -25,6 +25,7 @@ import { ScreenHeader } from "@/components/ScreenHeader";
 import { SortMenu, type SortValue } from "@/components/SortMenu";
 import { useToast } from "@/components/Toast";
 import { ToggleRow } from "@/components/ToggleRow";
+import { withSkeleton } from "@/components/withSkeleton";
 
 const signed = (payment: Recurring, text: string) => `${payment.type === "expense" ? "−" : "+"}${text}`;
 
@@ -98,7 +99,7 @@ function PendingRow({ item, onSettle }: { item: PendingPayment; onSettle: (confi
 
 // Screen 8.1: the regular payments with their next date, a notification switch each, payments waiting for
 // confirmation on top, search, sorting (date / amount / name) and the link to the coming month.
-export default function RecurringScreen() {
+function RecurringScreen() {
   const { colors } = useTheme();
   const { t } = useI18n();
   const toast = useToast();
@@ -197,3 +198,5 @@ export default function RecurringScreen() {
     </View>
   );
 }
+
+export default withSkeleton(RecurringScreen, { title: "recurring.title", left: "menu", shape: "list" });

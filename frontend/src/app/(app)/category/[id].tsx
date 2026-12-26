@@ -28,6 +28,7 @@ import { SegmentedSwitch } from "@/components/SegmentedSwitch";
 import { TextField } from "@/components/TextField";
 import { ToggleRow } from "@/components/ToggleRow";
 import { useTapAwayBlur } from "@/utils/useTapAwayBlur";
+import { withSkeleton } from "@/components/withSkeleton";
 
 type FormValues = {
   name: string;
@@ -39,7 +40,7 @@ type FormValues = {
 };
 
 // Screen 7.2: create ("new", ?type=expense|income from the list it was opened from) and edit share one form.
-export default function CategoryFormScreen() {
+function CategoryFormScreen() {
   const { id, type } = useLocalSearchParams<{ id: string; type?: EntryType }>();
   const existing = useRecord("categories", id === "new" ? null : id);
   const { t } = useI18n();
@@ -235,3 +236,5 @@ function CategoryForm({ initial, existingId }: { initial: FormValues; existingId
     </View>
   );
 }
+
+export default withSkeleton(CategoryFormScreen, { title: (params) => (params.id === "new" ? "categories.new" : undefined), shape: "form" });

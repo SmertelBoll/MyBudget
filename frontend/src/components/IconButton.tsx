@@ -1,4 +1,4 @@
-import { Pressable } from "react-native";
+import { ActivityIndicator, Pressable } from "react-native";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import type { IconName } from "@/constants/appearance";
 import { useTheme } from "@/theme/ThemeProvider";
@@ -12,6 +12,7 @@ export function IconButton({
   size = 40,
   active,
   plain,
+  loading,
 }: {
   icon: IconName;
   label: string;
@@ -21,11 +22,14 @@ export function IconButton({
   active?: boolean;
   // No background of its own (header icons that sit side by side); shaded only while pressed.
   plain?: boolean;
+  // Its work is under way: a spinner instead of the icon, and no second press.
+  loading?: boolean;
 }) {
   const { colors } = useTheme();
   return (
     <Pressable
       onPress={onPress}
+      disabled={loading}
       hitSlop={6}
       accessibilityRole="button"
       accessibilityLabel={label}
@@ -39,7 +43,11 @@ export function IconButton({
         backgroundColor: active ? colors.accent : pressed ? colors.selected : plain ? "transparent" : colors.tonal,
       })}
     >
-      <MaterialCommunityIcons name={icon} size={size * 0.55} color={active ? colors.onAccent : colors.text} />
+      {loading ? (
+        <ActivityIndicator size="small" color={colors.text} />
+      ) : (
+        <MaterialCommunityIcons name={icon} size={size * 0.55} color={active ? colors.onAccent : colors.text} />
+      )}
     </Pressable>
   );
 }

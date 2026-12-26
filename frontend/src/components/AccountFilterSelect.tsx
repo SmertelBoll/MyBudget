@@ -16,6 +16,7 @@ import { AppText } from "./AppText";
 import { Button } from "./Button";
 import { IconButton } from "./IconButton";
 import { IconCircle } from "./IconCircle";
+import { DeferredRows } from "./Skeleton";
 import type { IconName } from "@/constants/appearance";
 
 export const TOTAL_ICON = "sack";
@@ -189,6 +190,7 @@ export function AccountFilterSelect({
             highlight
             onPress={() => setDraft(null)}
           />
+          <DeferredRows count={active.length}>
           {active.map((account) => (
             <Choice
               key={account.id}
@@ -200,6 +202,7 @@ export function AccountFilterSelect({
               onPress={() => toggle(account.id)}
             />
           ))}
+          </DeferredRows>
         </ScrollView>
         <View style={{ flexDirection: "row", gap: spacing.sm }}>
           <Button title={t("common.cancel")} variant="secondary" onPress={() => setOpen(false)} style={{ flex: 1 }} />

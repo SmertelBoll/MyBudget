@@ -12,6 +12,7 @@ import { AppSheet } from "../AppSheet";
 import { AppText } from "../AppText";
 import { useDialog } from "../AppDialog";
 import { IconCircle } from "../IconCircle";
+import { DeferredRows } from "../Skeleton";
 
 // The box of a settings field: label above, the value inside, a chevron.
 function FieldBox({ label, onPress, children }: { label: string; onPress: () => void; children: ReactNode }) {
@@ -117,6 +118,7 @@ export function AccountSettingField({
       <AppSheet visible={open} title={label} onClose={() => setOpen(false)}>
         <ScrollView style={{ maxHeight: 420 }} contentContainerStyle={{ gap: spacing.xs }}>
           <Choice {...emptyRow} selected={!chosen} highlight onPress={() => pick(null)} />
+          <DeferredRows count={active.length}>
           {active.map((account) => (
             <Choice
               key={account.id}
@@ -128,6 +130,7 @@ export function AccountSettingField({
               onPress={() => pick(account.id)}
             />
           ))}
+          </DeferredRows>
         </ScrollView>
       </AppSheet>
     </>

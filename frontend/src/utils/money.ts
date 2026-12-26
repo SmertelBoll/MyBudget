@@ -1,3 +1,5 @@
+import { currencyFormatter } from "./intl";
+
 // Amounts are integers in minor units (cents) everywhere (spec 2.2); these helpers are the only place that turns
 // them into text and back.
 
@@ -34,13 +36,7 @@ export const formatMoney = (minor: number, currency: string, format: MoneyFormat
   const digits = cents ? 2 : 0;
   let parts: Intl.NumberFormatPart[];
   try {
-    parts = new Intl.NumberFormat(format.lang, {
-      style: "currency",
-      currency,
-      currencyDisplay: "narrowSymbol",
-      minimumFractionDigits: digits,
-      maximumFractionDigits: digits,
-    }).formatToParts(minor / 100);
+    parts = currencyFormatter(format.lang, currency, digits).formatToParts(minor / 100);
   } catch {
     return `${(minor / 100).toFixed(digits)} ${currency}`;
   }
@@ -66,7 +62,7 @@ export const currencySymbol = (currency: string, lang: string) => {
   if (SYMBOLS[currency]) return SYMBOLS[currency];
   try {
     return (
-      new Intl.NumberFormat(lang, { style: "currency", currency, currencyDisplay: "narrowSymbol" })
+      currencyFormatter(lang, currency, 0)
         .formatToParts(0)
         .find((part) => part.type === "currency")?.value ?? currency
     );

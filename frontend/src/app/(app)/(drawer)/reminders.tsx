@@ -22,9 +22,10 @@ import { IconButton } from "@/components/IconButton";
 import { ScreenHeader } from "@/components/ScreenHeader";
 import { useToast } from "@/components/Toast";
 import { ToggleRow } from "@/components/ToggleRow";
+import { withSkeleton } from "@/components/withSkeleton";
 
 // Screen 9: reminders only notify, they never add entries. Search, an "Active" switch on each, "+" at the bottom.
-export default function RemindersScreen() {
+function RemindersScreen() {
   const { colors } = useTheme();
   const { t, lang } = useI18n();
   const toast = useToast();
@@ -111,3 +112,5 @@ export default function RemindersScreen() {
     </View>
   );
 }
+
+export default withSkeleton(RemindersScreen, { title: "reminders.title", left: "menu", shape: "list" });

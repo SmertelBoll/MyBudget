@@ -6,8 +6,10 @@ import { useI18n } from "@/i18n/I18nProvider";
 import { useTheme } from "@/theme/ThemeProvider";
 import { radius, spacing } from "@/theme/tokens";
 import { AppText } from "./AppText";
+import { Deferred, Skeleton } from "./Skeleton";
 
 // A full-screen picker window (lists, icons, colors, calendar) with the same header shape as ScreenHeader.
+// It opens at once; what's inside is drawn right after (long lists, all icons), grey outlines until then.
 export function FullScreenModal({
   visible,
   title,
@@ -53,7 +55,9 @@ export function FullScreenModal({
           </AppText>
         </View>
         {/* Room for the phone's navigation bar, so buttons at the bottom of any content are never under it. */}
-        <View style={{ flex: 1, paddingBottom: insets.bottom }}>{children}</View>
+        <View style={{ flex: 1, paddingBottom: insets.bottom }}>
+          <Deferred fallback={<Skeleton shape="list" />}>{children}</Deferred>
+        </View>
       </View>
     </Modal>
   );

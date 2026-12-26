@@ -22,13 +22,14 @@ import { ScreenHeader } from "@/components/ScreenHeader";
 import { TextField } from "@/components/TextField";
 import { SelectField } from "@/components/SelectField";
 import { ToggleRow } from "@/components/ToggleRow";
+import { withSkeleton } from "@/components/withSkeleton";
 
 type FormValues = { name: string; parentId: string; color: string; hidden: boolean };
 
 const NO_PARENT = "";
 
 // Spec 7.4: a tag's name, its parent (a subtag belongs to one top-level tag) and its color. "new" creates one.
-export default function TagFormScreen() {
+function TagFormScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const existing = useRecord("tags", id === "new" ? null : id);
   const tree = useTagTree();
@@ -171,3 +172,5 @@ function TagForm({ initial, existingId }: { initial: FormValues; existingId: str
     </View>
   );
 }
+
+export default withSkeleton(TagFormScreen, { title: (params) => (params.id === "new" ? "tags.add" : undefined), shape: "form" });

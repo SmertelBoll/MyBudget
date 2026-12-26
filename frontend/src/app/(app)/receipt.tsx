@@ -37,6 +37,7 @@ import { ToggleRow } from "@/components/ToggleRow";
 import { useToast } from "@/components/Toast";
 import { CategoryChooser } from "@/components/entry/CategoryChooser";
 import { TagChips } from "@/components/entry/TagChips";
+import { withSkeleton } from "@/components/withSkeleton";
 
 // One line of the receipt. Account, category and tags left unset follow the choice "for all items".
 type Item = {
@@ -65,7 +66,7 @@ const sampleRows = () => (globalThis as { __receiptSample?: string[] }).__receip
 // Spec: receipt photo -> items. A photo (camera or gallery) is read on the phone (ML Kit, modules/receipt-ocr); each
 // line becomes an expense entry. The account, category and tags chosen "for all items" apply to every line not changed
 // by hand; a tap on a line edits everything in it. The photo is attached to every entry.
-export default function ReceiptScreen() {
+function ReceiptScreen() {
   const { colors } = useTheme();
   const { t } = useI18n();
   const { user } = useAuth();
@@ -451,3 +452,5 @@ function ItemEditor({
     </FullScreenModal>
   );
 }
+
+export default withSkeleton(ReceiptScreen, { title: "receipt.title", shape: "form" });

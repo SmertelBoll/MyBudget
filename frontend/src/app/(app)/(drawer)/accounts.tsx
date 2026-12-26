@@ -21,6 +21,7 @@ import { ListRow } from "@/components/ListRow";
 import { Reorderable } from "@/components/Reorderable";
 import { ScreenHeader } from "@/components/ScreenHeader";
 import type { IconName } from "@/constants/appearance";
+import { withSkeleton } from "@/components/withSkeleton";
 
 // Square yellow icon with the label under it, as on the reference screenshot (screen 5.1).
 function ActionButton({ icon, label, onPress }: { icon: IconName; label: string; onPress: () => void }) {
@@ -51,7 +52,7 @@ function ActionButton({ icon, label, onPress }: { icon: IconName; label: string;
 }
 
 // Screen 5.1.
-export default function AccountsScreen() {
+function AccountsScreen() {
   const { colors } = useTheme();
   const bottomSpace = useBottomSpace();
   const { t } = useI18n();
@@ -159,3 +160,5 @@ export default function AccountsScreen() {
     </View>
   );
 }
+
+export default withSkeleton(AccountsScreen, { title: "nav.accounts", left: "menu", shape: "accounts" });

@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 import { NEUTRAL_COLOR, QUICK_COLORS } from "@/constants/appearance";
+import { collatorFor } from "@/utils/intl";
 import { newId } from "./accounts";
 import { useCollection } from "./hooks";
 import { getSnapshot, removeEntity, saveEntities, saveEntity } from "./store";
@@ -13,7 +14,7 @@ export const findTagByName = (name: string, exceptId?: string) => {
   return getSnapshot("tags").find((tag) => tag.id !== exceptId && tag.name.toLowerCase() === needle);
 };
 
-export const sortTags = (tags: Tag[], lang?: string) => [...tags].sort((a, b) => a.name.localeCompare(b.name, lang));
+export const sortTags = (tags: Tag[], lang?: string) => [...tags].sort((a, b) => collatorFor(lang).compare(a.name, b.name));
 
 // A tag with no color of its own: a steady one picked from its id (so tags made before colors existed differ too).
 const colorFromId = (id: string) => {
@@ -77,10 +78,14 @@ export const buildTagTree = (tags: Tag[], lang?: string): TagTree => {
   return { byId, parentOf, rootOf, children, colorOf, ordered, isHidden };
 };
 
-export const useTagTree = () => {
-  const tags = useCollection("tags");
-  return useMemo(() => buildTagTree(tags), [tags]);
+// One tree for the whole app while the tags stay the same: every row of Home and Charts asks for it.
+let shared: { tags: Tag[]; tree: TagTree } | null = null;
+export const tagTreeOf = (tags: Tag[]) => {
+  if (shared?.tags !== tags) shared = { tags, tree: buildTagTree(tags) };
+  return shared.tree;
 };
+
+export const useTagTree = () => tagTreeOf(useCollection("tags"));
 
 // The tags an entry counts in when tags are grouped: each of its top-level tags once.
 export const rootsOf = (tagIds: string[], tree: TagTree) => {

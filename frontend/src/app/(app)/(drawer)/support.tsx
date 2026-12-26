@@ -15,13 +15,14 @@ import { PhotoStrip } from "@/components/entry/PhotoStrip";
 import { ScreenHeader } from "@/components/ScreenHeader";
 import { TextField } from "@/components/TextField";
 import { useToast } from "@/components/Toast";
+import { withSkeleton } from "@/components/withSkeleton";
 
 const SUBJECT_MAX = 120;
 const MESSAGE_MAX = 5000;
 
 // Screen 3 "Contact the support": subject + message + an optional screenshot. The app version and the phone model
 // are added by themselves. Offline the message waits and goes later.
-export default function SupportScreen() {
+function SupportScreen() {
   const { colors } = useTheme();
   const { t } = useI18n();
   const toast = useToast();
@@ -86,3 +87,5 @@ export default function SupportScreen() {
     </View>
   );
 }
+
+export default withSkeleton(SupportScreen, { title: "nav.support", left: "menu", shape: "cards" });

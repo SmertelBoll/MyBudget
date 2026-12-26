@@ -8,6 +8,7 @@ import { useTheme } from "@/theme/ThemeProvider";
 import { spacing } from "@/theme/tokens";
 import { formatLongDate, toLocalDate } from "@/utils/dates";
 import { pickFile } from "@/utils/files";
+import { nextFrame } from "@/utils/nextFrame";
 import { useDeliverFile } from "@/utils/useDeliverFile";
 import { AppText } from "../AppText";
 import { useDialog } from "../AppDialog";
@@ -38,6 +39,8 @@ export function DataSection() {
     setJob(name);
     let stage = "start";
     try {
+      // The spinner first: making a file or recalculating holds up the app for a moment.
+      await nextFrame();
       await work((label) => {
         stage = label;
       });

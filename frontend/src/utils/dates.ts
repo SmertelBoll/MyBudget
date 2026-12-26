@@ -1,8 +1,13 @@
+import { dateFormatter } from "./intl";
+
 // Operation dates are the user's local calendar day, "YYYY-MM-DD" (spec 5.2); never shifted through UTC.
 
 const pad = (value: number) => String(value).padStart(2, "0");
 
 export const toLocalDate = (date: Date) => `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+
+// Order of two "YYYY-MM-DD" dates or ISO times: plain comparison, much cheaper than localeCompare in long lists.
+export const compareIso = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
 
 export const todayLocal = () => toLocalDate(new Date());
 
@@ -20,7 +25,7 @@ export const addDays = (value: string, days: number) => {
 
 const safeFormat = (date: Date, lang: string, options: Intl.DateTimeFormatOptions) => {
   try {
-    return new Intl.DateTimeFormat(lang, options).format(date);
+    return dateFormatter(lang, options).format(date);
   } catch {
     return date.toDateString();
   }

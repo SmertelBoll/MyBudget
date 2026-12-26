@@ -1,4 +1,5 @@
 import type { Period } from "@/api/types";
+import { dateFormatter } from "./intl";
 import { addDays, parseLocalDate, toLocalDate, todayLocal } from "./dates";
 
 // Spec 2.8: day, week, month, year or a custom range. Dates are local "YYYY-MM-DD", both ends included.
@@ -50,7 +51,7 @@ export const inPeriod = (date: string, range: PeriodRange) => date >= range.star
 
 const format = (date: string, lang: string, options: Intl.DateTimeFormatOptions) => {
   try {
-    return new Intl.DateTimeFormat(lang, options).format(parseLocalDate(date));
+    return dateFormatter(lang, options).format(parseLocalDate(date));
   } catch {
     return date;
   }

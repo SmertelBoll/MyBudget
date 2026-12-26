@@ -23,6 +23,7 @@ import { IconCircle } from "@/components/IconCircle";
 import { PeriodSwitcher } from "@/components/PeriodSwitcher";
 import { ScreenHeader } from "@/components/ScreenHeader";
 import { SegmentedSwitch } from "@/components/SegmentedSwitch";
+import { withSkeleton } from "@/components/withSkeleton";
 
 // From today to the same day next month, minus one day (15.09-14.10), as spec 8.1 describes.
 const comingMonth = (): PeriodRange => {
@@ -35,7 +36,7 @@ const comingMonth = (): PeriodRange => {
 type Item = { payment: Recurring; occurrence: Occurrence; value: number };
 
 // Screen 8.1 "Upcoming": every payment due in the period (all in the main currency), grouped by day, with a summary.
-export default function UpcomingScreen() {
+function UpcomingScreen() {
   const { colors } = useTheme();
   const { t, lang } = useI18n();
   const { money, baseCurrency } = useMoney();
@@ -178,3 +179,5 @@ export default function UpcomingScreen() {
     </View>
   );
 }
+
+export default withSkeleton(UpcomingScreen, { title: "recurring.upcoming", track: "normal", shape: "period" });

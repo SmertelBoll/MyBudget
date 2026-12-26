@@ -26,6 +26,7 @@ import { DateField } from "@/components/DateField";
 import { ScreenHeader } from "@/components/ScreenHeader";
 import { TextField } from "@/components/TextField";
 import { useTapAwayBlur } from "@/utils/useTapAwayBlur";
+import { withSkeleton } from "@/components/withSkeleton";
 
 type FormValues = {
   from: string | null;
@@ -37,7 +38,7 @@ type FormValues = {
 };
 
 // Screen 10: create ("new", optionally ?from=<account id>) and edit share one form.
-export default function TransferFormScreen() {
+function TransferFormScreen() {
   const { id, from } = useLocalSearchParams<{ id: string; from?: string }>();
   const existing = useRecord("transfers", id === "new" ? null : id);
   const { toInput } = useMoney();
@@ -196,3 +197,5 @@ function TransferForm({ initial, existingId }: { initial: FormValues; existingId
     </View>
   );
 }
+
+export default withSkeleton(TransferFormScreen, { title: (params) => (params.id === "new" ? "transfers.new" : "transfers.edit"), shape: "form" });

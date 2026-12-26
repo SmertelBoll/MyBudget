@@ -36,6 +36,7 @@ import { DateChips } from "@/components/entry/DateChips";
 import { PhotoStrip } from "@/components/entry/PhotoStrip";
 import { TagChips } from "@/components/entry/TagChips";
 import { useTapAwayBlur } from "@/utils/useTapAwayBlur";
+import { withSkeleton } from "@/components/withSkeleton";
 
 type FormValues = {
   type: EntryType;
@@ -55,7 +56,7 @@ type FormValues = {
 const sameValues = (a: FormValues, b: FormValues) => JSON.stringify(a) === JSON.stringify(b);
 
 // Screen 4: add ("new", ?type=expense|income) and edit share one form.
-export default function TransactionFormScreen() {
+function TransactionFormScreen() {
   const { id, type, date } = useLocalSearchParams<{ id: string; type?: EntryType; date?: string }>();
   const existing = useRecord("transactions", id === "new" ? null : id);
   const { user } = useAuth();
@@ -379,3 +380,4 @@ function TransactionForm({ initial, existingId }: { initial: FormValues; existin
   );
 }
 
+export default withSkeleton(TransactionFormScreen, { title: (params) => (params.id === "new" ? "entry.addTitle" : "entry.editTitle"), track: "normal", shape: "form" });

@@ -8,6 +8,7 @@ import { useI18n } from "@/i18n/I18nProvider";
 import { useTheme } from "@/theme/ThemeProvider";
 import { fonts, radius, spacing } from "@/theme/tokens";
 import { formatLongDate, todayLocal } from "@/utils/dates";
+import { dateFormatter } from "@/utils/intl";
 import { REPEAT_KINDS, describeCron, describeRule } from "@/utils/repeat";
 import { isValidCron, nextOccurrence } from "@/utils/schedule";
 import { useDialog } from "./AppDialog";
@@ -23,7 +24,7 @@ const WEEKDAYS = [1, 2, 3, 4, 5, 6, 0];
 
 const weekdayShort = (day: number, lang: string) => {
   try {
-    return new Intl.DateTimeFormat(lang, { weekday: "short" }).format(new Date(2023, 0, 1 + day, 12));
+    return dateFormatter(lang, { weekday: "short" }).format(new Date(2023, 0, 1 + day, 12));
   } catch {
     return String(day);
   }

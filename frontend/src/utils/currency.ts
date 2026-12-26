@@ -4,6 +4,8 @@ import { useAuth } from "@/auth/AuthProvider";
 import { useCollection, useEntries } from "@/data/hooks";
 import { useRates } from "@/data/rates";
 import { useI18n } from "@/i18n/I18nProvider";
+import { compareIso } from "./dates";
+import { collatorFor } from "./intl";
 
 // Intl objects are slow to create on the phone's JS engine (Hermes), and the currency list asks for ~170 names:
 // one formatter per language, and every name computed once.
@@ -35,12 +37,6 @@ export const currencyName = (code: string, lang: string, fromDictionary?: (code:
   }
   names.set(code, name);
   return viaDictionary(name);
-};
-
-const collators = new Map<string, Intl.Collator>();
-const collatorFor = (lang: string) => {
-  if (!collators.has(lang)) collators.set(lang, new Intl.Collator(lang));
-  return collators.get(lang)!;
 };
 
 // Only these get their sign in the list: elsewhere it's either the code again or a sign several currencies share.
@@ -89,7 +85,7 @@ export const usePinnedCurrencies = () => {
     for (const entry of transactions) touch(entry.currency, entry.updatedAt ?? entry.clientCreatedAt);
     for (const account of accounts) touch(account.currency, account.updatedAt);
     if (baseCurrency) touch(baseCurrency, lastUsed.get(baseCurrency));
-    const used = [...lastUsed.entries()].sort((a, b) => b[1].localeCompare(a[1])).map(([code]) => code);
+    const used = [...lastUsed.entries()].sort((a, b) => compareIso(b[1], a[1])).map(([code]) => code);
     return [...new Set([...used, ...POPULAR])].slice(0, PINNED_MAX);
   }, [accounts, transactions, baseCurrency]);
 };

@@ -18,12 +18,13 @@ import { IconPicker } from "@/components/IconPicker";
 import { TextField } from "@/components/TextField";
 import { ScreenHeader } from "@/components/ScreenHeader";
 import { useToast } from "@/components/Toast";
+import { withSkeleton } from "@/components/withSkeleton";
 
 const DELETE_COUNTDOWN_S = 10;
 
 // Screen 12: icon (from a set of icons and colors) and name are edited here; the email is not. Changes save with
 // the button and wait for the connection when offline.
-export default function ProfileScreen() {
+function ProfileScreen() {
   const { colors } = useTheme();
   const { t } = useI18n();
   const dialog = useDialog();
@@ -109,3 +110,5 @@ export default function ProfileScreen() {
     </View>
   );
 }
+
+export default withSkeleton(ProfileScreen, { title: "nav.profile", left: "menu", shape: "form" });

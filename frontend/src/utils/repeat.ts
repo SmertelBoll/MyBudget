@@ -1,5 +1,6 @@
 import cronstrue from "cronstrue/i18n";
 import type { RepeatRule } from "@/data/types";
+import { dateFormatter } from "./intl";
 import { isValidCron } from "./schedule";
 
 export const REPEAT_KINDS: RepeatRule["kind"][] = ["once", "daily", "weekly", "monthly", "quarterly", "yearly", "custom"];
@@ -22,7 +23,7 @@ export const describeCron = (expression: string, lang: string) => {
 const weekdayName = (day: number, lang: string) => {
   try {
     // 2023-01-01 was a Sunday.
-    return new Intl.DateTimeFormat(lang, { weekday: "short" }).format(new Date(2023, 0, 1 + day, 12));
+    return dateFormatter(lang, { weekday: "short" }).format(new Date(2023, 0, 1 + day, 12));
   } catch {
     return String(day);
   }

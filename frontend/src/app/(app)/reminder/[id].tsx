@@ -24,6 +24,7 @@ import { TextField } from "@/components/TextField";
 import { TimeField, isValidTime, timeOrDefault } from "@/components/TimeField";
 import { useToast } from "@/components/Toast";
 import { ToggleRow } from "@/components/ToggleRow";
+import { withSkeleton } from "@/components/withSkeleton";
 
 // A new reminder starts at the next full hour, so a one-time one isn't already over when it's saved.
 const nextHour = () => {
@@ -35,7 +36,7 @@ const nextHour = () => {
 type FormValues = { title: string; rule: RepeatRule; startDate: string; time: string; defaultTime: string; comment: string; active: boolean };
 
 // Screen 9: create ("new") and edit share one form: title, repeat, date and time, comment, "Active".
-export default function ReminderFormScreen() {
+function ReminderFormScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const existing = useRecord("reminders", id === "new" ? null : id);
   const [initial] = useState<FormValues>(() => ({
@@ -151,3 +152,5 @@ function ReminderForm({ initial, existingId }: { initial: FormValues; existingId
     </View>
   );
 }
+
+export default withSkeleton(ReminderFormScreen, { title: (params) => (params.id === "new" ? "reminders.add" : "reminders.edit"), shape: "form" });

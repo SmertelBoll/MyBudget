@@ -22,6 +22,8 @@ import { ToggleRow } from "@/components/ToggleRow";
 import { DataSection } from "@/components/settings/DataSection";
 import { AccountSettingField, ChoiceField } from "@/components/settings/PickerFields";
 import { SettingsCard, SettingsLink } from "@/components/settings/SettingsCard";
+import { dateFormatter } from "@/utils/intl";
+import { withSkeleton } from "@/components/withSkeleton";
 
 const THEMES: ThemeMode[] = ["system", "light", "dark"];
 const PERIODS: Period[] = ["day", "week", "month", "year"];
@@ -53,7 +55,7 @@ const WEEKDAYS = [1, 2, 3, 4, 5, 6, 0];
 const weekdayLong = (day: number, lang: string) => {
   try {
     // 2023-01-01 was a Sunday.
-    return new Intl.DateTimeFormat(lang, { weekday: "long" }).format(new Date(2023, 0, 1 + day, 12));
+    return dateFormatter(lang, { weekday: "long" }).format(new Date(2023, 0, 1 + day, 12));
   } catch {
     return String(day);
   }
@@ -69,7 +71,7 @@ function Labeled({ label, children }: { label: string; children: ReactNode }) {
 }
 
 // Screen 13: Personalisation, Appearance, Advanced, Data and storage, Security and sessions.
-export default function SettingsScreen() {
+function SettingsScreen() {
   const { colors } = useTheme();
   const { t, lang } = useI18n();
   const toast = useToast();
@@ -218,3 +220,5 @@ export default function SettingsScreen() {
     </View>
   );
 }
+
+export default withSkeleton(SettingsScreen, { title: "nav.settings", left: "menu", shape: "cards" });

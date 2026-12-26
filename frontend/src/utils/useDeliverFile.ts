@@ -1,8 +1,9 @@
-import { useCallback } from "react";
+import { useCallback, useState } from "react";
 import { useDialog } from "@/components/AppDialog";
 import { useToast } from "@/components/Toast";
 import type { OutputFile } from "@/data/userData";
 import { useI18n } from "@/i18n/I18nProvider";
+import { nextFrame } from "./nextFrame";
 import { canSaveToDevice, saveFileToDevice, shareFile } from "./files";
 
 // Where a made file goes. Android and the browser: "Save on this device" or "Share…"; iOS: the share sheet (it has
@@ -36,4 +37,23 @@ export const useDeliverFile = () => {
     },
     [dialog, t, toast]
   );
+};
+
+// For a list's download button: `exporting` is true from the tap until the file is handed over, and shows before the
+// file is made (making it holds up the app for a moment).
+export const useExport = () => {
+  const deliver = useDeliverFile();
+  const [exporting, setExporting] = useState(false);
+  const run = async (make: () => OutputFile) => {
+    setExporting(true);
+    try {
+      await nextFrame();
+      await deliver(make());
+    } catch (error) {
+      console.warn("export failed:", error);
+    } finally {
+      setExporting(false);
+    }
+  };
+  return { exporting, run };
 };

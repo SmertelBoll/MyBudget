@@ -5,7 +5,7 @@ import { visibleEntries } from "@/data/hooks";
 import { convert, rateBetween, type Rates } from "@/data/rates";
 import { isActivePayment } from "@/data/recurring";
 import { inBaseCurrency } from "@/data/stats";
-import type { Account, Category, Recurring, Reminder, Transaction, Transfer } from "@/data/types";
+import type { Account, Category, Entry, Recurring, Reminder, Transaction, Transfer } from "@/data/types";
 import { readJson, writeJson } from "@/storage/json";
 import { storage } from "@/storage/storage";
 import { addDays, formatShortDate, toDateFormat } from "@/utils/dates";
@@ -252,7 +252,7 @@ export const buildSnapshot = ({ user, lang, t, accounts, categories, transaction
   add({ key: "other:result", label: t("widget.other.result"), value: signed(result), color: other, tone: result > 0 ? "good" : result < 0 ? "bad" : null });
 
   // The entry added last (whatever day it is for).
-  const last = [...entries].sort((a, b) => b.clientCreatedAt.localeCompare(a.clientCreatedAt))[0];
+  const last = entries.reduce<Entry | undefined>((latest, tx) => (!latest || tx.clientCreatedAt > latest.clientCreatedAt ? tx : latest), undefined);
   const lastCategory = last ? categoryById.get(last.categoryId) : undefined;
   const lastAccount = last ? accountById.get(last.accountId) : undefined;
   add({

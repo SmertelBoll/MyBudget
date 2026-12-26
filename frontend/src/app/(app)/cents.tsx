@@ -13,6 +13,7 @@ import { ScreenHeader } from "@/components/ScreenHeader";
 import { useToast } from "@/components/Toast";
 import { ToggleRow } from "@/components/ToggleRow";
 import { SettingsCard } from "@/components/settings/SettingsCard";
+import { withSkeleton } from "@/components/withSkeleton";
 
 type CentsKey = "centsInEntries" | "centsInHome" | "centsInAccounts" | "centsInTotals" | "centsInWidgets";
 
@@ -27,7 +28,7 @@ const SWITCHES: { key: CentsKey; label: string; hint: string }[] = [
 const SAMPLE = 123456;
 
 // Settings -> Cents: where amounts show cents, place by place. Balance details, receipts and amount fields always do.
-export default function CentsScreen() {
+function CentsScreen() {
   const { colors } = useTheme();
   const { t } = useI18n();
   const toast = useToast();
@@ -63,3 +64,5 @@ export default function CentsScreen() {
     </View>
   );
 }
+
+export default withSkeleton(CentsScreen, { title: "cents.title", shape: "cards" });

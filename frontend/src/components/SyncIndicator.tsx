@@ -6,6 +6,7 @@ import { useI18n } from "@/i18n/I18nProvider";
 import { useTheme } from "@/theme/ThemeProvider";
 import { spacing } from "@/theme/tokens";
 import { formatNumericDate, toLocalDate, type DateFormat } from "@/utils/dates";
+import { dateFormatter } from "@/utils/intl";
 import { useDateFormat } from "@/utils/useDateFormat";
 import { AppText } from "./AppText";
 
@@ -13,7 +14,7 @@ const formatTime = (iso: string, lang: string, dateFormat: DateFormat) => {
   const date = new Date(iso);
   let time: string;
   try {
-    time = new Intl.DateTimeFormat(lang, { timeStyle: "short" }).format(date);
+    time = dateFormatter(lang, { timeStyle: "short" }).format(date);
   } catch {
     time = date.toLocaleTimeString();
   }

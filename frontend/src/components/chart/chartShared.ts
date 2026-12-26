@@ -1,6 +1,7 @@
 import type { Period } from "@/api/types";
 import { stackSum, type Bucket, type ChartMode } from "@/data/chartBuckets";
 import { parseLocalDate } from "@/utils/dates";
+import { dateFormatter } from "@/utils/intl";
 
 // What the bar chart's pieces share: sizes, colors, labels, and which bar a tap means.
 
@@ -27,20 +28,12 @@ export const itemWidthFor = (mode: ChartMode) => (mode === "general" ? 66 : 52);
 export const GENERAL_BAR = 14;
 export const STACKED_BAR = 30;
 
-// Making an Intl formatter is slow on the phone's engine: one per language and format is made and kept.
-const formatters = new Map<string, Intl.DateTimeFormat | null>();
 export const format = (date: string, lang: string, options: Intl.DateTimeFormatOptions) => {
-  const key = `${lang}|${JSON.stringify(options)}`;
-  let formatter = formatters.get(key);
-  if (formatter === undefined) {
-    try {
-      formatter = new Intl.DateTimeFormat(lang, options);
-    } catch {
-      formatter = null;
-    }
-    formatters.set(key, formatter);
+  try {
+    return dateFormatter(lang, options).format(parseLocalDate(date));
+  } catch {
+    return date;
   }
-  return formatter ? formatter.format(parseLocalDate(date)) : date;
 };
 
 const capitalize = (text: string) => (text ? text[0].toLocaleUpperCase() + text.slice(1) : text);

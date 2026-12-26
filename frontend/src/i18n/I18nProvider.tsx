@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { getLocales } from "expo-localization";
 import { api } from "@/api/client";
+import { pluralRules } from "@/utils/intl";
 import { readJson, writeJson } from "@/storage/json";
 import BUNDLED_EN from "./en.json";
 import { DEFAULT_LANGUAGE, LANGUAGE_CODES } from "./languages";
@@ -28,7 +29,7 @@ export const deviceLanguage = () => {
 
 const pluralRule = (lang: string, count: number) => {
   try {
-    return new Intl.PluralRules(lang).select(count);
+    return pluralRules(lang).select(count);
   } catch {
     return count === 1 ? "one" : "other";
   }

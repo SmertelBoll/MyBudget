@@ -13,7 +13,7 @@ import type { Entry } from "@/data/types";
 import { useI18n } from "@/i18n/I18nProvider";
 import { useTheme } from "@/theme/ThemeProvider";
 import { radius, spacing } from "@/theme/tokens";
-import { addDays, formatLongDate, formatShortDate, todayLocal } from "@/utils/dates";
+import { addDays, compareIso, formatLongDate, formatShortDate, todayLocal } from "@/utils/dates";
 import { useDateFormat } from "@/utils/useDateFormat";
 import { entryDateFor, openNewTransaction, openTransaction } from "@/utils/navigation";
 import { PERIOD_KINDS, currentPeriod, formatPeriod, type PeriodKind, type PeriodRange } from "@/utils/periods";
@@ -26,13 +26,14 @@ import { HeaderSearchInput } from "@/components/HeaderSearchInput";
 import { IconButton } from "@/components/IconButton";
 import { exportTransactions } from "@/data/userData";
 import { fileDate } from "@/utils/files";
-import { useDeliverFile } from "@/utils/useDeliverFile";
+import { useExport } from "@/utils/useDeliverFile";
 import { LogRow } from "@/components/LogRow";
 import { PeriodSwitcher } from "@/components/PeriodSwitcher";
 import { ScreenHeader } from "@/components/ScreenHeader";
 import { SegmentedSwitch } from "@/components/SegmentedSwitch";
 import { SortMenu, type SortValue } from "@/components/SortMenu";
 import { LogFilter, NO_NARROW, passesNarrow, type LogNarrow } from "@/components/LogFilter";
+import { withSkeleton } from "@/components/withSkeleton";
 
 type Params = { type?: string; accounts?: string; kind?: string; start?: string; end?: string; category?: string; tag?: string; exact?: string };
 
@@ -51,7 +52,7 @@ const normalize = (text: string) => text.toLowerCase().replace(/,/g, ".").replac
 // Screen 11. Entries of the chosen accounts and period, grouped by day (newest or oldest first) or sorted by amount.
 // Search (comment, category, tag, account, amount) looks through every period. A tap opens the entry.
 // Opened from a row on Home it shows only that category and / or tag for Home's period, with their name on top.
-export default function LogsScreen() {
+function LogsScreen() {
   const { colors } = useTheme();
   const { t, lang } = useI18n();
   const { money, toInput, baseCurrency } = useMoney();
@@ -121,7 +122,7 @@ export default function LogsScreen() {
   const sections = useMemo(() => {
     const direction = sort.direction === "asc" ? -1 : 1;
     const newestFirst = (a: (typeof rows)[number], b: (typeof rows)[number]) =>
-      b.tx.date.localeCompare(a.tx.date) || b.tx.clientCreatedAt.localeCompare(a.tx.clientCreatedAt);
+      compareIso(b.tx.date, a.tx.date) || compareIso(b.tx.clientCreatedAt, a.tx.clientCreatedAt);
     // By amount: one list without day headers (each row shows its date instead).
     if (sort.key === "amount") {
       return [{ date: "", data: [...rows].sort((a, b) => direction * (b.value - a.value) || newestFirst(a, b)) }];
@@ -133,11 +134,11 @@ export default function LogsScreen() {
   }, [rows, sort]);
 
   // What's on the screen right now (filters, period or search) goes to Excel.
-  const deliver = useDeliverFile();
+  const { exporting, run: exportFile } = useExport();
   const exportShown = () => {
     const sheet = t(type === "income" ? "entries.income" : "entries.expenses");
     const label = needle ? fileDate() : `${range.start}_${range.end}`;
-    deliver(exportTransactions(rows.map((row) => row.tx), t, sheet, label)).catch((error) => console.warn("entries export failed:", error));
+    exportFile(() => exportTransactions(rows.map((row) => row.tx), t, sheet, label));
   };
 
   const onlyCategoryRecord = onlyCategory ? categoryById.get(onlyCategory) : undefined;
@@ -198,7 +199,7 @@ export default function LogsScreen() {
         }
         right={
           <View style={{ flexDirection: "row" }}>
-            {!searching && <IconButton icon="download" label={t("transfers.export")} onPress={exportShown} plain />}
+            {!searching && <IconButton icon="download" label={t("transfers.export")} onPress={exportShown} loading={exporting} plain />}
             <IconButton
               icon={searching ? "close" : "magnify"}
               label={t(searching ? "common.close" : "logs.search")}
@@ -285,3 +286,5 @@ export default function LogsScreen() {
     </View>
   );
 }
+
+export default withSkeleton(LogsScreen, { title: "logs.title", centered: true, track: "normal", shape: "period" });

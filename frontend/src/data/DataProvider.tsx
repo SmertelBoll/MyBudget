@@ -1,6 +1,9 @@
-import { useEffect, useState, type ReactNode } from "react";
-import { AppState } from "react-native";
+import { startTransition, useEffect, useState, type ReactNode } from "react";
+import { AppState, View } from "react-native";
 import type { User } from "@/api/types";
+import { ScreenHeader } from "@/components/ScreenHeader";
+import { Skeleton } from "@/components/Skeleton";
+import { useTheme } from "@/theme/ThemeProvider";
 import { loadRates } from "./rates";
 import { countOutbox, getMeta, loadAll, setMeta, wipeLocal } from "./store";
 import { requestSync, startSync, stopSync } from "./sync";
@@ -37,7 +40,8 @@ export function DataProvider({ user, children }: { user: User; children: ReactNo
       await startSync();
       loadRates();
       if (cancelled) return;
-      setReadyFor(user.id);
+      // Home is drawn in slices behind its outlines, which stay up until it's ready.
+      startTransition(() => setReadyFor(user.id));
       requestSync();
     })();
 
@@ -58,6 +62,19 @@ export function DataProvider({ user, children }: { user: User; children: ReactNo
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user.id]);
 
-  if (readyFor !== user.id) return null;
+  if (readyFor !== user.id) return <Opening />;
   return children;
+}
+
+// Home's outlines while the records are read from the device's database.
+function Opening() {
+  const { colors } = useTheme();
+  return (
+    <View style={{ flex: 1, backgroundColor: colors.background }}>
+      <ScreenHeader left="none" title=" ">
+        <View style={{ height: 36 }} />
+      </ScreenHeader>
+      <Skeleton shape="home" />
+    </View>
+  );
 }

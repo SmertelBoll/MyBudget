@@ -13,6 +13,7 @@ import { AppSheet } from "./AppSheet";
 import { Button } from "./Button";
 import { NO_TAG_COLOR, NO_TAG_ICON, TAG_ICON } from "./GroupRow";
 import { IconButton } from "./IconButton";
+import { DeferredRows } from "./Skeleton";
 
 // Empty lists = no narrowing.
 export type LogNarrow = { categories: string[]; tags: string[] };
@@ -100,6 +101,7 @@ export function LogFilter({
       <AppSheet visible={open} title={title} onClose={() => setOpen(false)}>
         <ScrollView style={{ maxHeight: 440 }} contentContainerStyle={{ gap: spacing.xs }}>
           <Choice icon="check-all" color={colors.accent} title={t("logs.filterAll")} selected={allChosen} highlight onPress={() => setDraft(allChosen ? [] : allIds)} />
+          <DeferredRows count={options.length}>
           {options.map((option) => (
             <View key={option.id} style={{ paddingLeft: option.depth ? spacing.xl : 0 }}>
               <Choice
@@ -117,6 +119,7 @@ export function LogFilter({
               />
             </View>
           ))}
+          </DeferredRows>
         </ScrollView>
         <View style={{ flexDirection: "row", gap: spacing.sm }}>
           <Button title={t("common.cancel")} variant="secondary" onPress={() => setOpen(false)} style={{ flex: 1 }} />

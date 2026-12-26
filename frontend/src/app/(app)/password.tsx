@@ -16,12 +16,13 @@ import { BottomActionButton } from "@/components/BottomActionButton";
 import { ScreenHeader } from "@/components/ScreenHeader";
 import { TextField, type TextInputHandle } from "@/components/TextField";
 import { useToast } from "@/components/Toast";
+import { withSkeleton } from "@/components/withSkeleton";
 
 const MIN_LENGTH = 8;
 
 // Settings -> Security -> "Change password". Online only: the server checks the current password and signs every
 // other device out. An account made through Google alone sets its first password here (no current one to give).
-export default function PasswordScreen() {
+function PasswordScreen() {
   const { colors } = useTheme();
   const { t } = useI18n();
   const { user, acceptUser } = useAuth();
@@ -130,3 +131,5 @@ export default function PasswordScreen() {
     </View>
   );
 }
+
+export default withSkeleton(PasswordScreen, { title: "password.title", shape: "cards" });
