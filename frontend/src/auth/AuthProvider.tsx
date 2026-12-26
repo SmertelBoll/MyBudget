@@ -14,7 +14,7 @@ import { subscribeSync, getSyncState } from "@/data/sync";
 import { readJson, writeJson } from "@/storage/json";
 import { storage } from "@/storage/storage";
 import { getDeviceInfo } from "./device";
-import { forgetLogin } from "./savedLogin";
+import { removeOldSavedLogins } from "./passwordManager";
 
 type Status = "loading" | "signedOut" | "signedIn";
 
@@ -119,6 +119,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       storage.remove(USER_KEY);
     });
 
+    removeOldSavedLogins();
     (async () => {
       const [refreshToken, cached, queued] = await Promise.all([
         getRefreshToken(),
@@ -200,11 +201,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const deleteAccount = useCallback(async () => {
     await api.del("/me");
-    if (user) await forgetLogin(user.email);
     await wipeLocal();
     setEndedReason(null);
     await forgetUser();
-  }, [forgetUser, user]);
+  }, [forgetUser]);
 
   const value = useMemo(
     () => ({ status, user, endedReason, signIn, signUp, signOut, updateMe, acceptUser: fromServer, deleteAccount }),
