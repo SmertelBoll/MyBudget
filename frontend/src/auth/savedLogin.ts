@@ -1,32 +1,46 @@
 import { secureStorage } from "@/storage/storage";
 
-// "Save password" on the sign-in screen: the email and password of the last sign-in, kept in the Keychain / Keystore
-// so the form comes filled in after signing out. Losing or failing to store it is never an error for the user:
-// they just type the password again.
+// "Save password" on the sign-in screen: the accounts saved on this phone, last used first, kept in the Keychain /
+// Keystore. The form stays empty and offers them when a field is focused. Losing or failing to store them is never an
+// error for the user: they just type the password again.
 const SAVED_LOGIN_KEY = "auth.savedLogin";
+const MAX_SAVED = 5;
 
 export type SavedLogin = { email: string; password: string };
 
-export async function getSavedLogin(): Promise<SavedLogin | null> {
+const same = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
+
+export async function getSavedLogins(): Promise<SavedLogin[]> {
   try {
     const raw = await secureStorage.get(SAVED_LOGIN_KEY);
-    return raw ? (JSON.parse(raw) as SavedLogin) : null;
+    if (!raw) return [];
+    // The first version kept a single account, not a list.
+    const stored = JSON.parse(raw) as SavedLogin | SavedLogin[];
+    return Array.isArray(stored) ? stored : [stored];
   } catch {
-    return null;
+    return [];
   }
 }
 
-export async function setSavedLogin(login: SavedLogin | null): Promise<void> {
+const write = async (logins: SavedLogin[]) => {
   try {
-    if (login) await secureStorage.set(SAVED_LOGIN_KEY, JSON.stringify(login));
+    if (logins.length) await secureStorage.set(SAVED_LOGIN_KEY, JSON.stringify(logins.slice(0, MAX_SAVED)));
     else await secureStorage.remove(SAVED_LOGIN_KEY);
   } catch {
     // See above.
   }
+};
+
+export async function saveLogin(login: SavedLogin): Promise<void> {
+  const others = (await getSavedLogins()).filter((item) => !same(item.email, login.email));
+  await write([login, ...others]);
 }
 
-// After a password change: the saved copy follows, if there is one for this account.
+export async function forgetLogin(email: string): Promise<void> {
+  await write((await getSavedLogins()).filter((item) => !same(item.email, email)));
+}
+
+// A password that has just worked or been changed: the saved copy follows, if this account is saved.
 export async function updateSavedPassword(email: string, password: string): Promise<void> {
-  const saved = await getSavedLogin();
-  if (saved && saved.email.toLowerCase() === email.toLowerCase()) await setSavedLogin({ email: saved.email, password });
+  if ((await getSavedLogins()).some((item) => same(item.email, email))) await saveLogin({ email, password });
 }

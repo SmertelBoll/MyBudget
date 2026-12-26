@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from "react";
-import { Pressable, View } from "react-native";
+import { Keyboard, Pressable, View } from "react-native";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { KEYBOARD_GAP } from "@/utils/keyboard";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ApiError } from "@/api/client";
 import { useAuth } from "@/auth/AuthProvider";
-import { getSavedLogin, setSavedLogin } from "@/auth/savedLogin";
+import { forgetLogin, getSavedLogins, saveLogin, updateSavedPassword, type SavedLogin } from "@/auth/savedLogin";
 import { pendingChangesOfOtherAccount } from "@/data/DataProvider";
 import { useDialog } from "@/components/AppDialog";
 import { useI18n } from "@/i18n/I18nProvider";
@@ -31,31 +31,45 @@ export default function LoginScreen() {
   const dialog = useDialog();
   const passwordRef = useRef<TextInputHandle>(null);
   const confirmRef = useRef<TextInputHandle>(null);
-  const edited = useRef(false);
 
   const [mode, setMode] = useState<Mode>("signIn");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
+  const [saved, setSaved] = useState<SavedLogin[]>([]);
+  // The field the saved accounts are offered under: the one focused last, none once an account is picked.
+  const [offerAt, setOfferAt] = useState<"email" | "password" | null>(null);
   const [remember, setRemember] = useState(false);
   const [touched, setTouched] = useState({ email: false, password: false, confirm: false });
   const [submitted, setSubmitted] = useState(false);
   const [loading, setLoading] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
 
-  // "Save password" was on last time: the form comes filled in, unless the user has already started typing.
   useEffect(() => {
     let active = true;
-    getSavedLogin().then((saved) => {
-      if (!active || !saved || edited.current) return;
-      setEmail(saved.email);
-      setPassword(saved.password);
-      setRemember(true);
+    getSavedLogins().then((logins) => {
+      if (active) setSaved(logins);
     });
     return () => {
       active = false;
     };
   }, []);
+
+  // Typing an email narrows the offer to the accounts it could be.
+  const typed = email.trim().toLowerCase();
+  const offered = mode === "signIn" ? saved.filter((login) => login.email.toLowerCase().startsWith(typed)) : [];
+  const pick = (login: SavedLogin) => {
+    setEmail(login.email);
+    setPassword(login.password);
+    setServerError(null);
+    setOfferAt(null);
+    Keyboard.dismiss();
+  };
+  const forget = (login: SavedLogin) => {
+    setSaved((current) => current.filter((item) => item !== login));
+    forgetLogin(login.email);
+  };
+  const offer = offered.length > 0 && <SavedAccounts logins={offered} onPick={pick} onForget={forget} />;
 
   const emailError = !email.trim() ? "auth.emailRequired" : !EMAIL_PATTERN.test(email.trim()) ? "auth.emailInvalid" : null;
   const passwordError = !password
@@ -92,7 +106,8 @@ export default function LoginScreen() {
     setLoading(true);
     try {
       await (mode === "signIn" ? signIn : signUp)(email.trim(), password);
-      await setSavedLogin(remember ? { email: email.trim(), password } : null);
+      // Without the tick nothing new is saved; an account saved earlier keeps the password that works.
+      await (remember ? saveLogin({ email: email.trim(), password }) : updateSavedPassword(email.trim(), password));
     } catch (error) {
       setServerError(error instanceof ApiError ? error.code : "common.serverError");
       setLoading(false);
@@ -140,10 +155,8 @@ export default function LoginScreen() {
           <TextField
             label={t("auth.email")}
             value={email}
-            onChangeText={(text) => {
-              edited.current = true;
-              setEmail(text);
-            }}
+            onChangeText={setEmail}
+            onFocus={() => setOfferAt("email")}
             onBlur={() => setTouched((value) => ({ ...value, email: true }))}
             error={showEmailError ? t(showEmailError) : undefined}
             autoCapitalize="none"
@@ -153,14 +166,13 @@ export default function LoginScreen() {
             returnKeyType="next"
             onSubmitEditing={() => passwordRef.current?.focus()}
           />
+          {offerAt === "email" && offer}
           <TextField
             ref={passwordRef}
             label={t("auth.password")}
             value={password}
-            onChangeText={(text) => {
-              edited.current = true;
-              setPassword(text);
-            }}
+            onChangeText={setPassword}
+            onFocus={() => setOfferAt("password")}
             onBlur={() => setTouched((value) => ({ ...value, password: true }))}
             error={showPasswordError ? t(showPasswordError) : undefined}
             hint={mode === "signUp" ? t("auth.passwordHint") : undefined}
@@ -171,6 +183,7 @@ export default function LoginScreen() {
             returnKeyType={mode === "signIn" ? "go" : "next"}
             onSubmitEditing={mode === "signIn" ? submit : () => confirmRef.current?.focus()}
           />
+          {offerAt === "password" && offer}
           {mode === "signUp" && (
             <TextField
               ref={confirmRef}
@@ -189,10 +202,7 @@ export default function LoginScreen() {
           )}
 
           <Pressable
-            onPress={() => {
-              edited.current = true;
-              setRemember((value) => !value);
-            }}
+            onPress={() => setRemember((value) => !value)}
             accessibilityRole="checkbox"
             accessibilityState={{ checked: remember }}
             hitSlop={8}
@@ -220,5 +230,47 @@ export default function LoginScreen() {
           </Pressable>
         </View>
       </KeyboardAwareScrollView>
+  );
+}
+
+// Accounts saved on this phone: a tap fills in both fields, the cross forgets the account.
+function SavedAccounts({ logins, onPick, onForget }: { logins: SavedLogin[]; onPick: (login: SavedLogin) => void; onForget: (login: SavedLogin) => void }) {
+  const { colors } = useTheme();
+  const { t } = useI18n();
+  return (
+    <View style={{ borderRadius: radius.md, backgroundColor: colors.tonal, overflow: "hidden" }}>
+      {logins.map((login) => (
+        <View key={login.email} style={{ flexDirection: "row", alignItems: "center" }}>
+          <Pressable
+            onPress={() => onPick(login)}
+            accessibilityRole="button"
+            style={({ pressed }) => ({
+              flex: 1,
+              flexDirection: "row",
+              alignItems: "center",
+              gap: spacing.md,
+              padding: spacing.md,
+              backgroundColor: pressed ? colors.selected : "transparent",
+            })}
+          >
+            <MaterialCommunityIcons name="account-key-outline" size={24} color={colors.text} />
+            <View style={{ flex: 1 }}>
+              <AppText numberOfLines={1}>{login.email}</AppText>
+              <AppText variant="caption" secondary>
+                ••••••••
+              </AppText>
+            </View>
+          </Pressable>
+          <Pressable
+            onPress={() => onForget(login)}
+            accessibilityRole="button"
+            accessibilityLabel={`${t("common.delete")}: ${login.email}`}
+            style={{ padding: spacing.md }}
+          >
+            <MaterialCommunityIcons name="close" size={20} color={colors.textSecondary} />
+          </Pressable>
+        </View>
+      ))}
+    </View>
   );
 }

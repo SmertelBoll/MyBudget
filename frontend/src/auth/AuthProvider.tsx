@@ -14,7 +14,7 @@ import { subscribeSync, getSyncState } from "@/data/sync";
 import { readJson, writeJson } from "@/storage/json";
 import { storage } from "@/storage/storage";
 import { getDeviceInfo } from "./device";
-import { setSavedLogin } from "./savedLogin";
+import { forgetLogin } from "./savedLogin";
 
 type Status = "loading" | "signedOut" | "signedIn";
 
@@ -200,11 +200,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const deleteAccount = useCallback(async () => {
     await api.del("/me");
-    await setSavedLogin(null);
+    if (user) await forgetLogin(user.email);
     await wipeLocal();
     setEndedReason(null);
     await forgetUser();
-  }, [forgetUser]);
+  }, [forgetUser, user]);
 
   const value = useMemo(
     () => ({ status, user, endedReason, signIn, signUp, signOut, updateMe, acceptUser: fromServer, deleteAccount }),
