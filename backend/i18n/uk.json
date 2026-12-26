@@ -86,6 +86,7 @@
   "auth.passwordsDontMatch": "Паролі не збігаються",
   "auth.showPassword": "Показати пароль",
   "auth.hidePassword": "Сховати пароль",
+  "auth.savePassword": "Зберегти пароль",
   "onboarding.title": "Вітаємо!",
   "onboarding.subtitle": "Два швидкі вибори — і можна починати",
   "onboarding.currency": "Основна валюта",

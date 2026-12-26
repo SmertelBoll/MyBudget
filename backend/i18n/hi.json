@@ -84,6 +84,7 @@
   "auth.passwordsDontMatch": "पासवर्ड मेल नहीं खाते",
   "auth.showPassword": "पासवर्ड दिखाएँ",
   "auth.hidePassword": "पासवर्ड छिपाएँ",
+  "auth.savePassword": "पासवर्ड सहेजें",
   "onboarding.title": "स्वागत है!",
   "onboarding.subtitle": "बस दो चुनाव और आप तैयार हैं",
   "onboarding.currency": "मुख्य मुद्रा",

@@ -84,6 +84,7 @@
   "auth.passwordsDontMatch": "Wachtwoorden komen niet overeen",
   "auth.showPassword": "Wachtwoord tonen",
   "auth.hidePassword": "Wachtwoord verbergen",
+  "auth.savePassword": "Wachtwoord opslaan",
   "onboarding.title": "Welkom!",
   "onboarding.subtitle": "Twee snelle keuzes en je kunt beginnen",
   "onboarding.currency": "Hoofdvaluta",

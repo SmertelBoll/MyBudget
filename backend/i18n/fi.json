@@ -84,6 +84,7 @@
   "auth.passwordsDontMatch": "Salasanat eivät täsmää",
   "auth.showPassword": "Näytä salasana",
   "auth.hidePassword": "Piilota salasana",
+  "auth.savePassword": "Tallenna salasana",
   "onboarding.title": "Tervetuloa!",
   "onboarding.subtitle": "Kaksi nopeaa valintaa, ja olet valmis",
   "onboarding.currency": "Päävaluutta",

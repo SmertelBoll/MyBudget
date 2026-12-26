@@ -83,6 +83,7 @@
   "auth.passwordsDontMatch": "비밀번호가 일치하지 않습니다",
   "auth.showPassword": "비밀번호 표시",
   "auth.hidePassword": "비밀번호 숨기기",
+  "auth.savePassword": "비밀번호 저장",
   "onboarding.title": "환영합니다!",
   "onboarding.subtitle": "두 가지만 고르면 바로 시작할 수 있어요",
   "onboarding.currency": "기본 통화",

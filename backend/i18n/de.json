@@ -84,6 +84,7 @@
   "auth.passwordsDontMatch": "Die Passwörter stimmen nicht überein",
   "auth.showPassword": "Passwort anzeigen",
   "auth.hidePassword": "Passwort verbergen",
+  "auth.savePassword": "Passwort speichern",
   "onboarding.title": "Willkommen!",
   "onboarding.subtitle": "Zwei kurze Einstellungen und es kann losgehen",
   "onboarding.currency": "Hauptwährung",

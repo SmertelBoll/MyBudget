@@ -84,6 +84,7 @@
   "auth.passwordsDontMatch": "Οι κωδικοί δεν ταιριάζουν",
   "auth.showPassword": "Εμφάνιση κωδικού",
   "auth.hidePassword": "Απόκρυψη κωδικού",
+  "auth.savePassword": "Αποθήκευση κωδικού",
   "onboarding.title": "Καλώς ήρθατε!",
   "onboarding.subtitle": "Δύο γρήγορες επιλογές και είστε έτοιμοι",
   "onboarding.currency": "Κύριο νόμισμα",

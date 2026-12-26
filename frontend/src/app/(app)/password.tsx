@@ -5,6 +5,7 @@ import { router } from "expo-router";
 import { ApiError, api, isNetworkError } from "@/api/client";
 import type { User } from "@/api/types";
 import { useAuth } from "@/auth/AuthProvider";
+import { updateSavedPassword } from "@/auth/savedLogin";
 import { useI18n } from "@/i18n/I18nProvider";
 import { useTheme } from "@/theme/ThemeProvider";
 import { spacing } from "@/theme/tokens";
@@ -54,6 +55,7 @@ export default function PasswordScreen() {
         newPassword: next,
       });
       acceptUser(saved);
+      await updateSavedPassword(saved.email, next);
       toast.show(t(endedSessions ? "password.changedOthersOut" : "password.changed"));
       if (router.canGoBack()) router.back();
       else router.replace("/settings");

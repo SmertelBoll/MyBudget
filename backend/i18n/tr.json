@@ -84,6 +84,7 @@
   "auth.passwordsDontMatch": "Şifreler eşleşmiyor",
   "auth.showPassword": "Şifreyi göster",
   "auth.hidePassword": "Şifreyi gizle",
+  "auth.savePassword": "Şifreyi kaydet",
   "onboarding.title": "Hoş geldiniz!",
   "onboarding.subtitle": "İki hızlı seçim ve hazırsınız",
   "onboarding.currency": "Ana para birimi",

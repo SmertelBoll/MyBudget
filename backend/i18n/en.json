@@ -84,6 +84,7 @@
   "auth.passwordsDontMatch": "Passwords don't match",
   "auth.showPassword": "Show password",
   "auth.hidePassword": "Hide password",
+  "auth.savePassword": "Save password",
   "onboarding.title": "Welcome!",
   "onboarding.subtitle": "Two quick choices and you're ready to go",
   "onboarding.currency": "Main currency",

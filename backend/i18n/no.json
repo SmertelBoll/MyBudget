@@ -84,6 +84,7 @@
   "auth.passwordsDontMatch": "Passordene er ikke like",
   "auth.showPassword": "Vis passord",
   "auth.hidePassword": "Skjul passord",
+  "auth.savePassword": "Lagre passord",
   "onboarding.title": "Velkommen!",
   "onboarding.subtitle": "To raske valg, så er du klar",
   "onboarding.currency": "Hovedvaluta",

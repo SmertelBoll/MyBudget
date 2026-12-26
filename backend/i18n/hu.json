@@ -84,6 +84,7 @@
   "auth.passwordsDontMatch": "A jelszavak nem egyeznek",
   "auth.showPassword": "Jelszó megjelenítése",
   "auth.hidePassword": "Jelszó elrejtése",
+  "auth.savePassword": "Jelszó mentése",
   "onboarding.title": "Üdvözlünk!",
   "onboarding.subtitle": "Két gyors választás, és indulhatsz",
   "onboarding.currency": "Fő pénznem",

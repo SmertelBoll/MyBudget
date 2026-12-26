@@ -1,10 +1,12 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Pressable, View } from "react-native";
+import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { KEYBOARD_GAP } from "@/utils/keyboard";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ApiError } from "@/api/client";
 import { useAuth } from "@/auth/AuthProvider";
+import { getSavedLogin, setSavedLogin } from "@/auth/savedLogin";
 import { pendingChangesOfOtherAccount } from "@/data/DataProvider";
 import { useDialog } from "@/components/AppDialog";
 import { useI18n } from "@/i18n/I18nProvider";
@@ -29,15 +31,31 @@ export default function LoginScreen() {
   const dialog = useDialog();
   const passwordRef = useRef<TextInputHandle>(null);
   const confirmRef = useRef<TextInputHandle>(null);
+  const edited = useRef(false);
 
   const [mode, setMode] = useState<Mode>("signIn");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
+  const [remember, setRemember] = useState(false);
   const [touched, setTouched] = useState({ email: false, password: false, confirm: false });
   const [submitted, setSubmitted] = useState(false);
   const [loading, setLoading] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
+
+  // "Save password" was on last time: the form comes filled in, unless the user has already started typing.
+  useEffect(() => {
+    let active = true;
+    getSavedLogin().then((saved) => {
+      if (!active || !saved || edited.current) return;
+      setEmail(saved.email);
+      setPassword(saved.password);
+      setRemember(true);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const emailError = !email.trim() ? "auth.emailRequired" : !EMAIL_PATTERN.test(email.trim()) ? "auth.emailInvalid" : null;
   const passwordError = !password
@@ -74,6 +92,7 @@ export default function LoginScreen() {
     setLoading(true);
     try {
       await (mode === "signIn" ? signIn : signUp)(email.trim(), password);
+      await setSavedLogin(remember ? { email: email.trim(), password } : null);
     } catch (error) {
       setServerError(error instanceof ApiError ? error.code : "common.serverError");
       setLoading(false);
@@ -121,7 +140,10 @@ export default function LoginScreen() {
           <TextField
             label={t("auth.email")}
             value={email}
-            onChangeText={setEmail}
+            onChangeText={(text) => {
+              edited.current = true;
+              setEmail(text);
+            }}
             onBlur={() => setTouched((value) => ({ ...value, email: true }))}
             error={showEmailError ? t(showEmailError) : undefined}
             autoCapitalize="none"
@@ -135,7 +157,10 @@ export default function LoginScreen() {
             ref={passwordRef}
             label={t("auth.password")}
             value={password}
-            onChangeText={setPassword}
+            onChangeText={(text) => {
+              edited.current = true;
+              setPassword(text);
+            }}
             onBlur={() => setTouched((value) => ({ ...value, password: true }))}
             error={showPasswordError ? t(showPasswordError) : undefined}
             hint={mode === "signUp" ? t("auth.passwordHint") : undefined}
@@ -162,6 +187,24 @@ export default function LoginScreen() {
               onSubmitEditing={submit}
             />
           )}
+
+          <Pressable
+            onPress={() => {
+              edited.current = true;
+              setRemember((value) => !value);
+            }}
+            accessibilityRole="checkbox"
+            accessibilityState={{ checked: remember }}
+            hitSlop={8}
+            style={{ flexDirection: "row", alignItems: "center", alignSelf: "flex-start", gap: spacing.sm }}
+          >
+            <MaterialCommunityIcons
+              name={remember ? "checkbox-marked" : "checkbox-blank-outline"}
+              size={24}
+              color={remember ? colors.mark : colors.textSecondary}
+            />
+            <AppText style={{ flexShrink: 1 }}>{t("auth.savePassword")}</AppText>
+          </Pressable>
 
           <Button
             title={t(mode === "signIn" ? "auth.signIn" : "auth.signUp")}

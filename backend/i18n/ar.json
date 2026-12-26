@@ -88,6 +88,7 @@
   "auth.passwordsDontMatch": "كلمتا المرور غير متطابقتين",
   "auth.showPassword": "إظهار كلمة المرور",
   "auth.hidePassword": "إخفاء كلمة المرور",
+  "auth.savePassword": "حفظ كلمة المرور",
   "onboarding.title": "مرحبًا!",
   "onboarding.subtitle": "اختياران سريعان وتكون جاهزًا",
   "onboarding.currency": "العملة الرئيسية",

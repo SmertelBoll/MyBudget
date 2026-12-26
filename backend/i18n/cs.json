@@ -86,6 +86,7 @@
   "auth.passwordsDontMatch": "Hesla se neshodují",
   "auth.showPassword": "Zobrazit heslo",
   "auth.hidePassword": "Skrýt heslo",
+  "auth.savePassword": "Uložit heslo",
   "onboarding.title": "Vítejte!",
   "onboarding.subtitle": "Dvě rychlé volby a můžete začít",
   "onboarding.currency": "Hlavní měna",

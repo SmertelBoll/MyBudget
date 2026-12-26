@@ -84,6 +84,7 @@
   "auth.passwordsDontMatch": "Lösenorden matchar inte",
   "auth.showPassword": "Visa lösenord",
   "auth.hidePassword": "Dölj lösenord",
+  "auth.savePassword": "Spara lösenord",
   "onboarding.title": "Välkommen!",
   "onboarding.subtitle": "Två snabba val, sedan är du igång",
   "onboarding.currency": "Huvudvaluta",
