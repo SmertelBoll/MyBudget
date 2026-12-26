@@ -82,7 +82,8 @@ const escape = (value) => value.replace(/\\/g, "\\\\").replace(/:/g, "\\:");
 const localProperties = [`sdk.dir=${escape(androidHome)}`, ...(cmakeDir ? [`cmake.dir=${escape(cmakeDir)}`] : [])];
 fs.writeFileSync(path.join(root, "android", "local.properties"), localProperties.join("\n") + "\n");
 
-const gradlew = process.platform === "win32" ? "gradlew.bat" : "./gradlew";
+// With the folder spelled out: some terminals (NoDefaultCurrentDirectoryInExePath) don't look in the current one.
+const gradlew = process.platform === "win32" ? ".\\gradlew.bat" : "./gradlew";
 // Phones are arm64: building the native code for that one processor type takes a quarter of the time (EAS still
 // builds all four).
 run(gradlew, ["assembleRelease", "-PreactNativeArchitectures=arm64-v8a"], path.join(root, "android"));
